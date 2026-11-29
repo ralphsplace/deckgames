@@ -10,8 +10,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: node --test
   deploy:
@@ -28,11 +28,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Only the site goes out (the pages, the games and their shared code; no tests or repo files)
         run: sh site.sh _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: _site }
+      - uses: actions/configure-pages@v6
+      # v4+ leaves out dot-files by default; keep .nojekyll as v3 did
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site, include-hidden-files: true }
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
