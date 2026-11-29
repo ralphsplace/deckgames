@@ -47,14 +47,14 @@ function safeTiles(round, seat) {
 export function chooseDiscard(round, seat) {
   const p = round.players[seat];
   if (p.riichi) return { tile: round.drawn, riichi: false };
-  const k = p.melds.length, seen = seenCounts(round, seat), pairs = !!round.rules.sevenPairs;
+  const k = p.melds.length, seen = seenCounts(round, seat), shape = round.shape(seat);
   const danger = safeTiles(round, seat);
   const riichiOk = new Set(round.riichiOptions(seat));
   const own = toCounts(p.hand);
   let best = null;
   for (const t of new Set(p.hand)) {
     const rest = without(p.hand, t);
-    const sh = shanten(rest, k, pairs);
+    const sh = shanten(rest, k, shape);
     let score;
     if (sh === 0) {
       // ready: count waits that would actually score enough to win
@@ -63,14 +63,14 @@ export function chooseDiscard(round, seat) {
         const left = 4 - seen[i] + (TYPES[i] === t ? 0 : 0);
         if (left <= 0) continue;
         const hand = [...rest, TYPES[i]];
-        if (shanten(hand, k, pairs) === -1 && round._eval(seat, hand, { selfDraw: false, winTile: TYPES[i] })) good += left;
+        if (shanten(hand, k, shape) === -1 && round._eval(seat, hand, { selfDraw: false, winTile: TYPES[i] })) good += left;
       }
       score = good > 0 ? 1000 + good * 10 : 380;
     } else {
       let ukeire = 0;
       for (let i = 0; i < 34; i++) {
         const left = 4 - seen[i];
-        if (left > 0 && shanten([...rest, TYPES[i]], k, pairs) < sh) ukeire += left;
+        if (left > 0 && shanten([...rest, TYPES[i]], k, shape) < sh) ukeire += left;
       }
       score = (6 - sh) * 100 + ukeire * 2;
     }
@@ -94,37 +94,38 @@ export function chooseSelf(round, seat) {
   for (const t of o.addKongs) return { action: 'kong', tile: t };
   for (const t of o.concealedKongs) {
     // only kong if it doesn't wreck the hand
-    const rest = p.hand.filter(x => x !== t);
-    if (shanten(rest, k + 1) <= shanten(p.hand, k, !!round.rules.sevenPairs)) return { action: 'kong', tile: t };
+    const rest = p.hand.filter(x => x !== t), shape = round.shape(seat);
+    if (shanten(rest, k + 1, shape) <= shanten(p.hand, k, shape)) return { action: 'kong', tile: t };
   }
   return null;
 }
 
 export function chooseClaim(round, seat, opt) {
   if (opt.win) return { action: 'win' };
-  if (round.rules.id !== 'hk') {
+  if (round.rules.openNeedsYaku) {
     // Riichi: an open hand needs a yaku, so robots only call yakuhai pungs (and never when someone is in riichi)
     const t = round.last.tile;
     if (safeTiles(round, seat).active || !opt.pung) return { action: 'pass' };
     if (scoringHonor(round, seat, t)) return { action: opt.kong ? 'kong' : 'pung' };
     return { action: 'pass' };
   }
-  const p = round.players[seat], k = p.melds.length, t = round.last.tile;
-  const before = shanten(p.hand, k);   // Hong Kong only (no seven pairs)
+  const p = round.players[seat], k = p.melds.length, t = round.last.tile, shape = round.shape(seat);
+  const before = shanten(p.hand, k, shape);
   const dom = dominantSuit(round, seat);
   const good = scoringHonor(round, seat, t);
   if (opt.kong && good) return { action: 'kong' };
   if (opt.pung) {
     const rest = without(without(p.hand, t), t);
-    const after = shanten(rest, k + 1);
-    const fits = good || (isSuited(t) && dom.share >= 0.6 && suitOf(t) === dom.suit) || before <= 1;
+    const after = shanten(rest, k + 1, shape);
+    // with chows capped (British) a hand is mostly pungs, and every pung scores, so any pung that helps is worth it
+    const fits = good || (isSuited(t) && dom.share >= 0.6 && suitOf(t) === dom.suit) || before <= 1 || shape.chows != null;
     // after the claim we must discard, so compare against shanten of the best 13-tile result
     if (fits && after <= before) return { action: 'pung' };
   }
   if (opt.chows.length && dom.share >= 0.7 && dom.total >= 8 && suitOf(t) === dom.suit) {
     for (const use of opt.chows) {
       const rest = without(without(p.hand, use[0]), use[1]);
-      if (shanten(rest, k + 1) <= before) return { action: 'chow', use };
+      if (shanten(rest, k + 1, round.shape(seat)) <= before) return { action: 'chow', use };
     }
   }
   return { action: 'pass' };

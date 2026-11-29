@@ -43,6 +43,7 @@
   #over h2 { margin: 0 0 8px; }
   #over table { border-collapse: collapse; margin: 8px 0; }
   #over td { padding: 2px 10px; }
+  #over table.items td:last-child { text-align: right; white-space: nowrap; }
   #over .reveal { display: grid; gap: 4px; margin: 8px 0; }
   #over .reveal .row { background: #0b5a45; padding: 4px; border-radius: 6px; }
   @media (max-width: 640px) { #mid { grid-template-columns: 1fr; } }
@@ -56,6 +57,7 @@
     <label>Rules <select id="variant"></select></label>
     <button id="new">New match</button>
     <a class="help" href="guide/">How to play</a>
+    <a class="help" id="rulesGuide" href="guide/">About these rules</a>
     <div id="info"></div>
   </header>
   <div id="msg"></div>
@@ -193,10 +195,11 @@ async function humanTurn(my) {
   }
 }
 
-// For tools (the guide's screenshots, browser tests): ?hand=c1,c2,... sets your 13 starting tiles and ?draw=t your
-// first draw, in the first hand. Each tile is swapped in from the wall (or a robot's hand), so every count stays legal.
+// For tools (the guide's screenshots, browser tests): ?hand=c1,c2,... sets your 13 starting tiles and ?draw=t1,t2,... your
+// first draws, in the first hand (the k-th at wall position 4k: your k-th draw, if nobody claims a tile before then).
+// Each tile is swapped in from the wall (or a robot's hand), so every count stays legal.
 function rig(r) {
-  const want = qs.get('hand')?.split(','), first = qs.get('draw');
+  const want = qs.get('hand')?.split(','), draws = qs.get('draw')?.split(',') || [];
   const take = t => {
     for (const from of [r.wall, ...[1, 2, 3].map(s => r.players[s].hand)]) {
       const i = from.lastIndexOf(t); if (i >= 0) return from.splice(i, 1, null) && { from, i };
@@ -210,11 +213,11 @@ function rig(r) {
     for (let k = 0; k < keep.length; k++) if (typeof keep[k] === 'object') { const { from, i } = keep[k]; from[i] = spare.pop(); keep[k] = want[k]; }
     r.players[0].hand = keep;
   }
-  if (first) {
-    const at = r.wall.indexOf(first);
-    if (at < 0) { const { from, i } = take(first); from[i] = r.wall[0]; r.wall[0] = first; }
-    else [r.wall[0], r.wall[at]] = [r.wall[at], r.wall[0]];
-  }
+  draws.forEach((t, k) => {
+    const pos = 4 * k, at = r.wall.indexOf(t, pos);       // from later in the wall, so earlier draws stay put
+    if (at >= 0) [r.wall[pos], r.wall[at]] = [r.wall[at], r.wall[pos]];
+    else { const { from, i } = take(t); from[i] = r.wall[pos]; r.wall[pos] = t; }
+  });
 }
 
 async function playMatchHand() {
@@ -278,17 +281,22 @@ function finishHand() {
   let h;
   if (r.type === 'draw') h = `<h2>Drawn hand</h2><p>The wall ran out.${r.tenpai ? ' Ready hands: ' + (r.tenpai.map((t, i) => t ? NAMES[i] : null).filter(Boolean).join(', ') || 'none') + '.' : ''}</p>`;
   else {
-    h = `<h2>${r.winner === 0 ? 'You win!' : NAMES[r.winner] + ' wins'}</h2><p>${r.selfDraw ? 'Self-drawn.' : 'On ' + NAMES[r.discarder] + '’s discard.'} ${r.yakuman ? 'Yakuman!' : `${r.faan} ${rules.unit}${r.fu ? ' ' + r.fu + ' fu' : ''}`} = ${r.points} points</p>`;
-    h += '<table>' + r.items.map(i => `<tr><td>${i.name}</td><td>${i.faan}</td></tr>`).join('') + '</table>';
+    const worth = r.yakuman ? 'Yakuman!' : r.hands ? `Hand worth ${r.faan} points${r.faan >= rules.limit ? ' (the limit)' : ''}; collects ${r.points}.`
+      : `${r.faan} ${rules.unit}${r.fu ? ' ' + r.fu + ' fu' : ''} = ${r.points} points`;
+    h = `<h2>${r.winner === 0 ? 'You win!' : NAMES[r.winner] + ' wins'}</h2><p>${r.selfDraw ? 'Self-drawn.' : 'On ' + NAMES[r.discarder] + '’s discard.'} ${worth}</p>`;
+    h += '<table class="items">' + r.items.map(i => `<tr><td>${i.name}</td><td>${i.show ?? i.faan}</td></tr>`).join('') + '</table>';
   }
   h += '<div class="reveal">' + [0, 1, 2, 3].map(s => `<div><small>${NAMES[s]}</small><div class="row" data-seat="${s}"></div></div>`).join('') + '</div>';
-  h += '<table>' + [0, 1, 2, 3].map(s => `<tr><td>${NAMES[s]}</td><td>${r.delta[s] >= 0 ? '+' : ''}${r.delta[s]}</td><td>total ${match.scores[s]}</td></tr>`).join('') + '</table>';
+  // rulesets where every hand scores (British) also show what each hand was worth
+  const handCol = s => (r.hands ? `<td>hand ${r.hands[s]}</td>` : '');
+  h += '<table class="pay">' + [0, 1, 2, 3].map(s => `<tr><td>${NAMES[s]}${s === round.dealer ? ' (East)' : ''}</td>${handCol(s)}<td>${r.delta[s] >= 0 ? '+' : ''}${r.delta[s]}</td><td>total ${match.scores[s]}</td></tr>`).join('') + '</table>';
   h += over ? '<p><b>Match over.</b></p><button id="next">New match</button>' : '<button id="next">Next hand</button>';
   box.innerHTML = h;
   [0, 1, 2, 3].forEach(s => {
     const row = box.querySelector(`.row[data-seat="${s}"]`), p = round.players[s];
     sortTiles(p.hand).forEach(t => row.appendChild(tileEl(t, 'sm')));
     p.melds.forEach(m => { const d = meldEl({ ...m, open: true }); d.style.marginLeft = '8px'; row.appendChild(d); });
+    if (p.bonus.length) { const d = meldEl({ tiles: p.bonus, open: true }); d.style.marginLeft = '8px'; row.appendChild(d); }
   });
   $('over').classList.add('show');
   $('next').onclick = () => { $('over').classList.remove('show'); over ? newMatch() : playMatchHand(); };
@@ -308,10 +316,12 @@ for (const [id, v] of Object.entries(VARIANTS)) sel.add(new Option(v.name, id));
 for (const p of PLANNED) { const o = new Option(p.name, p.id); o.disabled = true; sel.add(o); }
 const saved = get(KEY + 'variant');
 sel.value = VARIANTS[saved] ? saved : DEFAULT_VARIANT;
-rules = VARIANTS[sel.value];
-sel.onchange = () => { set(KEY + 'variant', sel.value); rules = VARIANTS[sel.value]; newMatch(); };
+const useRules = id => { rules = VARIANTS[id]; $('rulesGuide').href = 'guide/' + rules.guide; };
+useRules(sel.value);
+sel.onchange = () => { set(KEY + 'variant', sel.value); useRules(sel.value); newMatch(); };
 $('new').onclick = newMatch;
-window.deckgame = { get round() { return round; }, get match() { return match; } };
+// tile: the game's own tile drawing, for the guide's pictures of tiles and example hands
+window.deckgame = { get round() { return round; }, get match() { return match; }, tile: tileEl };
 newMatch();
 </script>
 </body>

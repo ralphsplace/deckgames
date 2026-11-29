@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riichi rules · Mahjong Table</title>
+<link rel="stylesheet" href="../../../shared/guide.css">
+</head>
+<body>
+<!-- The pictures are made by `npm run shots -- mahjong-table` from ../guide.shots.js. Change the game, run it again. -->
+<header class="banner"><div class="in">
+  <nav><a href="../../../">&larr; All games</a><a href="../">Mahjong Table</a><a href="./">The basics</a><a href="hong-kong.html">Hong Kong</a><a href="british.html">British</a></nav>
+  <h1>Riichi rules</h1>
+  <p>Japanese mahjong: no bonus tiles, every win needs a scoring pattern, and you can bet on your own hand.
+    Read <a href="./" style="color:#fff">the basics</a> first if you've never played.</p>
+  <a class="play" href="../">Play Mahjong Table</a>
+</div></header>
+
+<main>
+  <nav class="toc" aria-label="On this page">
+    <a href="#diff">What's different</a><a href="#yaku">You need a yaku</a><a href="#riichi">Declaring riichi</a>
+    <a href="#dora">Dora</a><a href="#furiten">Furiten</a><a href="#score">Scoring</a><a href="#draw">Draws</a>
+    <a href="#ref">Quick reference</a>
+  </nav>
+
+  <section id="diff">
+    <h2>What's different</h2>
+    <ul>
+      <li>136 tiles: no flowers or seasons.</li>
+      <li>A hand can only win if it has at least one <b>yaku</b>, a scoring pattern from a fixed list.</li>
+      <li>Once your concealed hand is one tile away, you can declare <b>riichi</b>: a bet that wins you more.</li>
+      <li>Bonus tiles called <b>dora</b> add to the score, but they never count as a yaku on their own.</li>
+      <li>You can't win on a tile you threw out earlier (<b>furiten</b>).</li>
+      <li>Seven pairs is a winning hand too.</li>
+    </ul>
+  </section>
+
+  <section id="yaku">
+    <h2>You need a yaku</h2>
+    <p>Four sets and a pair isn't enough on its own. The hand must also match at least one yaku. These are the easiest
+      to aim for:</p>
+    <figure><img src="img/riichi-yaku.png" width="988" height="368" loading="lazy"
+      alt="Four example hands: all simples (only 2 to 8), a pung of green dragons, pinfu (four chows and a plain pair), and a half flush (bamboo with West winds and white dragons)"></figure>
+    <ul>
+      <li><b>Riichi</b>: declare it (below). The simplest yaku of all, if your hand is concealed.</li>
+      <li><b>Self-drawn, concealed</b> (<i>menzen tsumo</i>): win on a tile you drew with nothing taken from others.</li>
+      <li><b>All simples</b> (<i>tanyao</i>): only 2s to 8s.</li>
+      <li><b>Dragon or wind pung</b> (<i>yakuhai</i>): a pung of any dragon, your seat wind or the round's wind. Easy to
+        get even after taking tiles from others.</li>
+      <li><b>Pinfu</b>: concealed, four chows, a pair that doesn't score, waiting on either end of a run.</li>
+      <li><b>Half flush</b> (<i>honitsu</i>, 3 han) and <b>full flush</b> (<i>chinitsu</i>, 6 han): one suit, with or
+        without honours.</li>
+    </ul>
+    <p>Taking tiles from others removes some yaku (riichi, self-drawn, pinfu). So if you take a tile, be sure your hand
+      still has a yaku: a dragon pung is the usual one. If it doesn't, the game won't let you win.</p>
+  </section>
+
+  <section id="riichi">
+    <h2>Declaring riichi</h2>
+    <p>When your hand is concealed and one tile from winning, a <b>Riichi</b> button appears. Declaring it puts 1,000
+      of your points on the table and adds a yaku to your hand.</p>
+    <figure><img src="img/riichi.png" width="984" height="252" loading="lazy" alt="A concealed hand one tile from winning, and the Riichi button"></figure>
+    <p>Press Riichi, then throw out one of the tiles with a gold edge. Those are the throws that keep you one tile from
+      winning.</p>
+    <figure><img src="img/riichi-discard.png" width="984" height="296" loading="lazy"
+      alt="After pressing Riichi: the drawn North wind has a gold edge, and a Cancel riichi button"></figure>
+    <p>From then on your hand is <b>locked</b>. Each turn, the tile you draw is thrown out for you, unless it wins. If you
+      win before your next turn comes round, that's <b>ippatsu</b>, another yaku. Whoever wins the hand collects the
+      1,000-point bets.</p>
+  </section>
+
+  <section id="dora">
+    <h2>Dora</h2>
+    <p>The information line at the top shows a <b>dora indicator</b>. The dora is the <b>next</b> tile after it. Each
+      dora in your winning hand adds 1 han.</p>
+    <figure><img src="img/riichi-dora.png" width="988" height="368" loading="lazy"
+      alt="Indicator and dora pairs: 3 dots makes 4 dots the dora, 9 bamboo makes 1 bamboo, North makes East, green dragon makes red dragon"></figure>
+    <p>Each kong turns over another indicator. If you win after declaring riichi, a hidden indicator under each one is
+      turned too (<i>ura dora</i>), so you may get extra dora.</p>
+  </section>
+
+  <section id="furiten">
+    <h2>Furiten</h2>
+    <p>If you're waiting on a tile you've already thrown out yourself, you can't win when someone else throws it. You
+      can still win by drawing it. The same goes, until your next turn, after you let a winning tile go by. Your name shows
+      <b>furiten</b> when this applies. To avoid it, keep your waits away from tiles you've thrown out.</p>
+  </section>
+
+  <section id="score">
+    <h2>Scoring</h2>
+    <p>A hand is worth <b>han</b>, from its yaku and dora, and <b>fu</b>, small points for the sets and the way you
+      won. You don't need to work it out: the game does, and shows the yaku it found.</p>
+    <figure class="narrow"><img src="img/riichi-result.png" width="402" height="581" loading="lazy"
+      alt="You win: self-drawn, 4 han 30 fu = 11,700 points, from riichi, ippatsu, self-drawn concealed and one dora; every hand is shown, with the points each player paid"></figure>
+    <ul>
+      <li>More han roughly doubles the score. From 5 han there are fixed amounts (<i>mangan</i> 8,000, up to
+        <i>yakuman</i> 32,000 for the rarest hands, such as thirteen orphans).</li>
+      <li>On a thrown-out tile, the player who threw it pays everything. On a self-drawn win, all three pay a share.</li>
+      <li>A dealer's win is worth half as much again, and the dealer pays a double share when someone else wins by drawing. The dealer keeps the deal by winning.</li>
+    </ul>
+  </section>
+
+  <section id="draw">
+    <h2>Draws</h2>
+    <p>If the tiles run out, players who are ready collect 3,000 points between them from players who aren't. Each
+      hand that ends in a draw or a dealer win adds a <b>honba</b> counter, worth 300 extra to the next winner. The
+      riichi bets stay on the table for the next hand.</p>
+  </section>
+
+  <section id="ref">
+    <h2>Quick reference</h2>
+    <table class="ref">
+      <tr><th>Tiles</th><td>136, no flowers or seasons</td></tr>
+      <tr><th>To win</th><td>Four sets and a pair (or seven pairs), and at least one yaku</td></tr>
+      <tr><th>Riichi</th><td>Concealed and one tile away: bet 1,000; your hand locks</td></tr>
+      <tr><th>Dora</th><td>The tile after the indicator: +1 han each, not a yaku on its own</td></tr>
+      <tr><th>Furiten</th><td>Waiting on a tile you threw out: win only by drawing it</td></tr>
+      <tr><th>Who pays</th><td>The player who threw the tile; all three on a self-drawn win</td></tr>
+    </table>
+    <p><a class="play" href="../">Play Mahjong Table</a></p>
+  </section>
+</main>
+</body>
+</html>

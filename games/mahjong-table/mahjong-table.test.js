@@ -11,6 +11,26 @@ import { rng } from '../../shared/rng.js';
 const T = s => s.split(' ');
 const ev = (concealed, o = {}) => hk.evaluate({ concealed: T(concealed), melds: [], bonus: [], wind: 0, round: 0, selfDraw: false, ...o });
 
+// Four robots play a hand to its end, any ruleset
+function robotsPlay(r) {
+  for (let g = 0; g < 700 && r.phase !== 'over'; g++) {
+    if (r.phase === 'draw' && r.draw() === null) return;
+    const seat = r.turn;
+    for (;;) {
+      const s = R.chooseSelf(r, seat);
+      if (!s) break;
+      if (s.action === 'win') { r.selfWin(); return; }
+      if (r.kong(s.tile) === null) return;
+    }
+    const d = R.chooseDiscard(r, seat);
+    r.discard(d.tile, { riichi: d.riichi });
+    const dec = {};
+    for (const [st, o] of Object.entries(r.claimOptions())) dec[st] = R.chooseClaim(r, +st, o);
+    const res = r.resolve(dec);
+    if (res.type === 'win' || (res.type === 'kong' && res.next === null)) return;
+  }
+}
+
 test('wall sizes', () => {
   assert.equal(buildWall(true).length, 144);
   assert.equal(buildWall(false).length, 136);
@@ -90,23 +110,7 @@ test('robots play 25 full hands to a legal finish', () => {
   for (let i = 0; i < 25; i++) {
     const m = new Match(hk, { rand: rng(100 + i) });
     const r = m.next();
-    for (let g = 0; g < 600 && r.phase !== 'over'; g++) {
-      if (r.phase === 'draw' && r.draw() === null) break;
-      const seat = r.turn;
-      let done = false;
-      for (;;) {
-        const s = R.chooseSelf(r, seat);
-        if (!s) break;
-        if (s.action === 'win') { r.selfWin(); done = true; break; }
-        if (r.kong(s.tile) === null) { done = true; break; }
-      }
-      if (done) break;
-      { const d = R.chooseDiscard(r, seat); r.discard(d.tile, { riichi: d.riichi }); }
-      const dec = {};
-      for (const [st, o] of Object.entries(r.claimOptions())) dec[st] = R.chooseClaim(r, +st, o);
-      const res = r.resolve(dec);
-      if (res.type === 'win' || (res.type === 'kong' && res.next === null)) break;
-    }
+    robotsPlay(r);
     assert.equal(r.phase, 'over', 'hand ' + i + ' did not finish');
     assert.equal(r.result.delta.reduce((a, b) => a + b, 0), 0, 'zero-sum');
     if (r.result.type === 'win') { wins++; assert.ok(r.result.faan >= 3); }
@@ -177,24 +181,7 @@ test('robots play 25 riichi hands to a legal, zero-sum finish', () => {
   for (let i = 0; i < 25; i++) {
     const m = new Match(riichi, { rand: rng(300 + i) });
     const r = m.next();
-    for (let g = 0; g < 700 && r.phase !== 'over'; g++) {
-      if (r.phase === 'draw' && r.draw() === null) break;
-      const seat = r.turn;
-      let done = false;
-      for (;;) {
-        const s = R.chooseSelf(r, seat);
-        if (!s) break;
-        if (s.action === 'win') { r.selfWin(); done = true; break; }
-        if (r.kong(s.tile) === null) { done = true; break; }
-      }
-      if (done) break;
-      const d = R.chooseDiscard(r, seat);
-      r.discard(d.tile, { riichi: d.riichi });
-      const dec = {};
-      for (const [st, o] of Object.entries(r.claimOptions())) dec[st] = R.chooseClaim(r, +st, o);
-      const res = r.resolve(dec);
-      if (res.type === 'win' || (res.type === 'kong' && res.next === null)) break;
-    }
+    robotsPlay(r);
     assert.equal(r.phase, 'over');
     assert.equal(r.result.delta.reduce((a, b) => a + b, 0) + (r.result.pot || 0) * 1000, 0, 'points conserved');
     riichis += r.players.filter(p => p.riichi).length;
@@ -203,4 +190,126 @@ test('robots play 25 riichi hands to a legal, zero-sum finish', () => {
   }
   assert.ok(wins >= 3, 'wins ' + wins);
   assert.ok(riichis >= 3, 'riichi declarations ' + riichis);
+});
+
+// ---- British (BMJA) ----
+import { british, handScore, specialShape, LIMIT } from './engine/rules/british.js';
+const bev = (concealed, o = {}) => {
+  const c = T(concealed);
+  return british.evaluate({ concealed: c, melds: [], bonus: [], wind: 1, round: 0, dealer: false, selfDraw: false,
+    winTile: c[c.length - 1], lastTile: false, replacement: false, firstGo: null, ...o });
+};
+const names = r => r.items.map(i => i.name);
+
+test('british: points then doubles', () => {
+  // concealed pungs 2C (4), 5D (4), 9B (8), red dragon (8) + pair 1C (0) + mah-jong 20 + from the wall 2 + no chows 10
+  // = 56 points; doubles: dragon pung, no chows, concealed hand = 3 -> 448
+  let r = bev('c2 c2 c2 d5 d5 d5 b9 b9 b9 R R R c1 c1', { selfDraw: true, winTile: 'c1' });
+  assert.equal(r.faan, 448);
+  // the same hand won on a discard of the red dragon: that pung is exposed (4), no self-draw, not concealed:
+  // 4 + 4 + 8 + 4 + 20 + 10 = 50, doubles: dragon pung, no chows -> 200
+  r = bev('c2 c2 c2 d5 d5 d5 b9 b9 b9 c1 c1 R R R', { winTile: 'R' });
+  assert.equal(r.faan, 200);
+  assert.ok(names(r).includes('Exposed pung: Red dragon'));
+  // one chow, two sets already on show:
+  r = bev('c1 c2 c3 b9 b9 b9 S S', { melds: [{ type: 'pung', tiles: ['d5', 'd5', 'd5'], open: true }, { type: 'kong', tiles: ['E', 'E', 'E', 'E'], open: true }],
+    winTile: 'S' });
+  // exposed pung 5D 2, concealed pung 9B 8, exposed kong East 16, pair South (own wind) 2, mah-jong 20,
+  // only possible tile (South was the one wait) 2 = 50; doubles: kong of the round wind (East round) = 1 -> 100.
+  // No "no chows", no concealed hand.
+  assert.equal(r.faan, 100);
+  assert.ok(names(r).includes('Only possible tile'));
+  assert.ok(!names(r).includes('No chows') && !names(r).includes('Concealed hand'));
+  // only possible tile: waiting on the 5 dots alone (a closed 4-6 wait)
+  r = bev('c2 c2 c2 b9 b9 b9 R R R E E d4 d6 d5', { winTile: 'd5' });
+  assert.ok(names(r).includes('Only possible tile'));
+  // two chows is not a winning hand; nor is a plain mess
+  assert.equal(bev('c1 c2 c3 c4 c5 c6 d5 d5 d5 b9 b9 b9 R R'), null);
+  assert.equal(bev('c1 c4 c7 d2 d5 d8 b3 b6 b9 E S W N N'), null);
+  // all one suit, 3 doubles: 8 + 4 + 4 + 4 + 20 + 10 = 50 points, 4 doubles (with no chows) -> 800
+  r = bev('c1 c1 c1 c3 c3 c3 c5 c5 c5 c7 c7 c7 c9 c9', { winTile: 'c9' });
+  assert.ok(names(r).includes('All one suit'));
+  assert.equal(r.faan, 800);
+  // add all four flowers: 66 points, 7 doubles = 8,448, which stops at the limit
+  r = bev('c1 c1 c1 c3 c3 c3 c5 c5 c5 c7 c7 c7 c9 c9', { winTile: 'c9', bonus: ['F1', 'F2', 'F3', 'F4'] });
+  assert.equal(r.faan, LIMIT, 'capped at the limit');
+  // ...and drawn by yourself with nothing on show, it's the special hand Buried Treasure
+  assert.equal(bev('c1 c1 c1 c3 c3 c3 c5 c5 c5 c7 c7 c7 c9 c9', { selfDraw: true, winTile: 'c9' }).special, 'Buried Treasure');
+});
+
+test('british: flowers and seasons score for every player', () => {
+  // South (wind 1) holds flower 2 (own) and season 3: 8 points, one double
+  const r = bev('c2 c2 c2 d5 d5 d5 b9 b9 b9 d7 d7 d7 c1 c1', { bonus: ['F2', 'T3'], winTile: 'c1' });
+  assert.ok(names(r).includes('Flowers and seasons (2)') && names(r).includes('Your own flower'));
+  assert.ok(!names(r).includes('Your own season'));
+});
+
+test('british: special hands', () => {
+  assert.equal(bev('c1 c9 d1 d9 b1 b9 E S W N R G P P').faan, LIMIT);
+  assert.equal(bev('E E E S S S W W W R R R N N').special, 'All Winds and Dragons');
+  assert.equal(bev('c1 c1 c1 c9 c9 c9 d1 d1 d1 b9 b9 b9 d9 d9').special, 'Heads and Tails');
+  assert.equal(bev('R R R G G G P P P c2 c3 c4 d5 d5').special, 'Three Great Scholars');
+  assert.equal(bev('b2 b2 b2 b3 b4 b6 b6 b6 b8 b8 b8 G G G').special, 'Imperial Jade');
+  assert.equal(bev('c1 c1 c1 c2 c3 c4 c5 c6 c7 c8 c9 c9 c9 c5').special, 'The Gates of Heaven');
+  assert.equal(specialShape(T('c1 b1 c3 b3 c3 b3 c5 b5 c7 b7 c9 b9 c2 b2')).name, 'Knitting');
+  assert.equal(specialShape(T('c1 b1 d1 c2 b2 d2 c3 b3 d3 c4 b4 d4 c5 b5')).name, 'Triple Knitting');
+  assert.equal(bev('c1 c1 c9 c9 E E S S R R G G d9 d9').faan, LIMIT / 2);
+  // half limit doubles for your own flower (South = flower 2)
+  assert.equal(bev('c1 c1 c9 c9 E E S S R R G G d9 d9', { bonus: ['F2'] }).faan, LIMIT);
+  // first-go hands
+  assert.equal(bev('c1 c2 c3 d5 d5 d5 b9 b9 b9 R R R c1 c1', { dealer: true, selfDraw: true, firstGo: 0, winTile: 'c1' }).special, "Heaven's Blessing");
+  assert.equal(bev('c1 c2 c3 d5 d5 d5 b9 b9 b9 R R R c1 c1', { firstGo: 1, winTile: 'c1' }).special, "Earth's Blessing");
+});
+
+test('british: no chow claims from a discard', () => {
+  const r = new Round(british, { rand: rng(11) });
+  assert.equal(r.tilesInPlay + r.players.reduce((n, p) => n + p.hand.length + p.bonus.length, 0), 144);
+  r.draw();
+  // seat 1 (next after the dealer) holds 1-2 of characters; the dealer throws the 3
+  r.players[1].hand.splice(0, 2, 'c1', 'c2');
+  if (!r.players[0].hand.includes('c3')) r.players[0].hand[0] = 'c3';
+  const o = r.discard('c3');
+  assert.ok(!o[1] || !o[1].chows.length);
+});
+
+test('british: settling, East pays and receives double', () => {
+  const empty = () => ({ hand: [], melds: [], bonus: [] });
+  const table = (players, dealer = 0) => ({ dealer, round: 0, wind: s => (s - dealer + 4) % 4, players });
+  // winner (seat 2) 100, everyone else 0: East pays double
+  let s = british.settle(table([0, 1, 2, 3].map(empty)), 2, 3, { faan: 100 });
+  assert.deepEqual(s.delta, [-200, -100, 400, -100]);
+  // seat 1 holds a concealed pung of red dragons: 8 points, one double = 16. Seat 1 is South.
+  const ps = [0, 1, 2, 3].map(empty); ps[1].hand = ['R', 'R', 'R'];
+  s = british.settle(table(ps), 2, 3, { faan: 100 });
+  assert.deepEqual(s.hands, [0, 16, 100, 0]);
+  // to the winner: East 200, seat 1 100, seat 3 100; then seat 1 collects 16 from seat 3 and 32 from East
+  assert.deepEqual(s.delta, [-232, -100 + 48, 400, -116]);
+  assert.equal(s.delta.reduce((a, b) => a + b, 0), 0);
+});
+
+test('british: a loser scores the sets they hold', () => {
+  const round = { round: 0, wind: s => s, players: [{ hand: T('R R R c2 c3 E E'), melds: [{ type: 'pung', tiles: ['d5', 'd5', 'd5'], open: true }], bonus: ['F1'] }] };
+  // East seat: concealed red pung 8, exposed 5D pung 2, East pair (own + round) 4, flower 4 = 18; doubles:
+  // dragon pung, own flower = 2 -> 72
+  assert.equal(handScore(round, 0).total, 72);
+});
+
+test('robots play 25 british hands to a legal, zero-sum finish', () => {
+  let wins = 0;
+  for (let i = 0; i < 25; i++) {
+    const m = new Match(british, { rand: rng(500 + i) });
+    const r = m.next();
+    robotsPlay(r);
+    assert.equal(r.phase, 'over', 'hand ' + i + ' did not finish');
+    assert.equal(r.result.delta.reduce((a, b) => a + b, 0), 0, 'zero-sum');
+    if (r.result.type === 'win') {
+      wins++;
+      const p = r.players[r.result.winner];
+      const chows = p.melds.filter(x => x.type === 'chow').length;
+      assert.ok(chows <= 1, 'at most one chow');
+      assert.equal(r.result.hands.length, 4);
+    }
+    m.finish();
+  }
+  assert.ok(wins >= 5, 'robots should win some British hands, got ' + wins);
 });

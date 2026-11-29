@@ -30,19 +30,23 @@ function serve() {
 const games = process.argv.slice(2).length ? process.argv.slice(2)
   : fs.readdirSync(path.join(ROOT, 'games')).filter(g => fs.existsSync(path.join(ROOT, 'games', g, 'guide.shots.js')));
 
-// After a game's pictures are made, give every <img src="img/<name>.png"> in its guide the picture's size (in CSS
-// pixels: the pictures are taken at 2x), so the page lays out before the pictures load and sizes never go stale.
+// After a game's pictures are made, give every <img src="img/<name>.png"> in its guide's pages (guide/*.html: a guide can
+// have more than one, e.g. a page per ruleset) the picture's size (in CSS pixels: the pictures are taken at 2x), so the
+// page lays out before the pictures load and sizes never go stale.
 function stampSizes(game) {
-  const page = path.join(ROOT, 'games', game, 'guide', 'index.html');
-  if (!fs.existsSync(page)) return;
-  const html = fs.readFileSync(page, 'utf8').replace(/<img src="img\/([\w-]+)\.png"([^>]*)>/g, (tag, name, rest) => {
-    const file = path.join(ROOT, 'games', game, 'guide', 'img', name + '.png');
-    if (!fs.existsSync(file)) { console.error(`  ${game}/guide/index.html shows img/${name}.png, which no shot makes`); failed++; return tag; }
-    const b = fs.readFileSync(file);                                  // PNG header: width and height at bytes 16 and 20
-    const w = Math.round(b.readUInt32BE(16) / 2), h = Math.round(b.readUInt32BE(20) / 2);
-    return `<img src="img/${name}.png" width="${w}" height="${h}"${rest.replace(/\s(width|height)="\d+"/g, '')}>`;
-  });
-  fs.writeFileSync(page, html);
+  const dir = path.join(ROOT, 'games', game, 'guide');
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
+    const page = path.join(dir, name);
+    const html = fs.readFileSync(page, 'utf8').replace(/<img src="img\/([\w-]+)\.png"([^>]*)>/g, (tag, img, rest) => {
+      const file = path.join(dir, 'img', img + '.png');
+      if (!fs.existsSync(file)) { console.error(`  ${game}/guide/${name} shows img/${img}.png, which no shot makes`); failed++; return tag; }
+      const b = fs.readFileSync(file);                                // PNG header: width and height at bytes 16 and 20
+      const w = Math.round(b.readUInt32BE(16) / 2), h = Math.round(b.readUInt32BE(20) / 2);
+      return `<img src="img/${img}.png" width="${w}" height="${h}"${rest.replace(/\s(width|height)="\d+"/g, '')}>`;
+    });
+    fs.writeFileSync(page, html);
+  }
 }
 
 const srv = await serve();
