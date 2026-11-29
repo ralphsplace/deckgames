@@ -10,7 +10,8 @@ Offline-first card and tile games, served as plain static files. No logins, no d
 | Frustration (contract rummy from the family score sheet: 13 contracts, 2 to 6 players, you vs robots) | done, v1 |
 | Mahjong Solitaire (turtle layout, always-solvable deals) | done |
 | Mahjong Table: 4 players, you vs 3 robots, Hong Kong rules | done, v1 |
-| Mahjong Table: Riichi variant (default) | done, v1 (branch `riichi-variant`) |
+| Mahjong Table: Riichi variant (default) | done, v1 |
+| Mahjong Table: British (BMJA) variant | done, v1 |
 
 ## Run it
 - **Docker (NAS):** `docker compose up -d`, then open `http://<host>:8080`
@@ -22,6 +23,8 @@ Offline-first card and tile games, served as plain static files. No logins, no d
 
 ## Guides
 Every game has a how-to-play guide at `games/<game>/guide/`, linked from the game's header and its card on the menu.
+Mahjong Table's guide is the basics for newcomers (`index.html`) plus a page per ruleset (`riichi.html`, `hong-kong.html`,
+`british.html`), opened from the game's "About these rules" link.
 The guide's pictures are real screenshots of the game, marked up with labels and arrows, and are made by a script, so
 they can be redone whenever the game changes:
 
@@ -39,8 +42,8 @@ tags, and fails if a guide shows a picture no shot makes.
 
 Each game page exposes `window.deckgame` for tools (the shot lists, browser tests): the live game, and a way to set
 up or redraw a position. Bridge, Frustration, both Mahjongs take `?seed=n` (the same deals every time) and `?fast`
-(robots without pauses); Mahjong Table also takes `?hand=c1,c2,...` and `?draw=t` (your first hand and first draw,
-swapped in from the wall).
+(robots without pauses); Mahjong Table also takes `?hand=c1,c2,...` and `?draw=t1,t2,...` (your first hand and first
+draws, swapped in from the wall).
 
 ## Test it
 `node --test` from this folder (Node 18+). Covers bridge rules, scoring, auction legality, the bidding engine (1,500
@@ -60,7 +63,7 @@ wild, ace high only; cards left in hand score aces/deuces/jokers 50, ten to king
   take a discard only when it gets them closer, and throw their least connected, highest-scoring card.
 
 ## Mahjong Table
-One game with a selectable ruleset (the "Rules" box): **Riichi** (default) and **Hong Kong**. Both share one core (wall,
+One game with a selectable ruleset (the "Rules" box): **Riichi** (default), **Hong Kong** and **British**. Both share one core (wall,
 draw/discard, claims, hand analysis, robots); a variant is a file in `engine/rules/` registered in `engine/rules/index.js`.
 - **Riichi:** 136 tiles, riichi (with ippatsu), dora and ura dora, furiten, han/fu scoring with mangan to yakuman limits,
   honba and riichi sticks, tenpai payments on a draw, East round. Yaku: riichi, tsumo, pinfu, tanyao, yakuhai, iipeikou,
@@ -70,6 +73,14 @@ draw/discard, claims, hand analysis, robots); a variant is a file in `engine/rul
 - **Hong Kong:** 144 tiles with flowers and seasons, 3-faan minimum, 10-faan limit. Faans: common hand, all pungs, one-suit,
   dragon/wind pungs, three dragons, flowers, concealed, self-drawn, last tile, replacement tile, limit hands.
   Not yet: robbing the kong, kong payments, seven pairs.
+- **British (BMJA):** 144 tiles, at most one chow per hand and no chow claims except to win; points for sets, pairs,
+  flowers/seasons and going out, then doubles, to a 1,000 limit (`LIMIT` in `engine/rules/british.js`); every hand scores,
+  the winner collects from all, the losers settle the differences, East pays and receives double. Special hands: Thirteen
+  Unique Wonders, Heaven's/Earth's Blessing, Plum Blossom, Moon from the Sea, All Winds and Dragons, Heads and Tails, Four
+  Blessings, Three Great Scholars, Fourfold Plenty, Imperial Jade, Gates of Heaven, Buried Treasure (limit); Knitting,
+  Triple Knitting, All Pair Honours (half limit). Not yet: robbing the kong, the goulash, Wriggling Snake, Twofold Fortune.
+- A ruleset can shape the hand: `shape: { pairs, chows }` (seven pairs allowed; a chow cap) is what `shanten()`, the
+  robots and the waits all use, so a new variant's hand rules reach every part of the game from one place.
 - Robots only declare wins that are legal under the active ruleset; they declare riichi, play defensively against riichi.
 
 ## Layout

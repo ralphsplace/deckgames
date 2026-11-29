@@ -30,6 +30,12 @@ export class Round {
     for (let k = 0; k < 4; k++) this._settleBonus((dealer + k) % 4);
   }
   wind(seat) { return (seat - this.dealer + 4) % 4; }
+  // The hand shapes this ruleset accepts for this seat, for shanten(): chows already melded count against a chow cap.
+  shape(seat) {
+    const s = this.rules.shape || {};
+    if (s.chows == null) return s;
+    return { ...s, chows: s.chows - this.players[seat].melds.filter(m => m.type === 'chow').length };
+  }
   get liveLeft() { return this.wall.length; }
   get tilesInPlay() { return this.wall.length + this.dead.repl.length + this.dead.ind.length + this.dead.ura.length; }
 
@@ -61,6 +67,8 @@ export class Round {
     const p = this.players[seat];
     return { concealed, melds: p.melds, bonus: p.bonus, wind: this.wind(seat), round: this.round, dealer: this.dealer === seat,
       lastTile: this.liveLeft <= 0, replacement: this.replacement,
+      // discards so far, if nobody has claimed anything yet (else null): 0 = first draw of the hand
+      firstGo: this.players.some(q => q.melds.length) ? null : this.players.reduce((n, q) => n + q.river.length, 0),
       riichi: p.riichi, ippatsu: p.ippatsu, dora: this.doraTiles(false), ura: p.riichi ? this.doraTiles(true) : [], ...extra };
   }
   _eval(seat, concealed, extra) {
@@ -70,7 +78,7 @@ export class Round {
   // Tiles that would complete this seat's 13-tile hand (shape only)
   waits(seat) {
     const p = this.players[seat], out = [];
-    for (const t of TYPES) if (shanten([...p.hand, t], p.melds.length, !!this.rules.sevenPairs) === -1) out.push(t);
+    for (const t of TYPES) if (shanten([...p.hand, t], p.melds.length, this.shape(seat)) === -1) out.push(t);
     return out;
   }
   isFuriten(seat) {
@@ -127,7 +135,7 @@ export class Round {
     const k = p.melds.length, out = [];
     for (const t of new Set(p.hand)) {
       const rest = p.hand.slice(); rest.splice(rest.indexOf(t), 1);
-      if (shanten(rest, k, !!this.rules.sevenPairs) === 0) out.push(t);
+      if (shanten(rest, k, this.shape(seat)) === 0) out.push(t);
     }
     return out;
   }
@@ -182,7 +190,7 @@ export class Round {
       const locked = p.riichi;
       const n = cnt(p.hand, tile);
       const chows = [];
-      if (!locked && k === 1 && isSuited(tile)) {
+      if (!locked && k === 1 && isSuited(tile) && this.rules.chowClaims !== false && this.shape(seat).chows !== 0) {
         const r = rankOf(tile), s = suitOf(tile), has = x => x >= 1 && x <= 9 && p.hand.includes(s + x);
         for (const [a, b] of [[r - 2, r - 1], [r - 1, r + 1], [r + 1, r + 2]]) if (has(a) && has(b)) chows.push([s + a, s + b]);
       }
@@ -237,7 +245,7 @@ export class Round {
     if (this.rules.riichiBet) delta[winner] += (this.carryPot + n) * 1000;
     this.phase = 'over';
     this.result = { type: 'win', winner, discarder, selfDraw: discarder == null, faan: r.faan, fu: r.fu, items: r.items,
-      points: s.points, delta, dealerKeeps: winner === this.dealer, pot: 0, yakuman: r.yakuman || 0 };
+      points: s.points, delta, dealerKeeps: winner === this.dealer, pot: 0, yakuman: r.yakuman || 0, hands: s.hands };
     return this.result;
   }
 }

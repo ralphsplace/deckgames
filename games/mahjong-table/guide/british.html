@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>British rules · Mahjong Table</title>
+<link rel="stylesheet" href="../../../shared/guide.css">
+</head>
+<body>
+<!-- The pictures are made by `npm run shots -- mahjong-table` from ../guide.shots.js. Change the game, run it again.
+     The worked example (#example) quotes the numbers in british-win.png and british-result.png: if they change, update it. -->
+<header class="banner"><div class="in">
+  <nav><a href="../../../">&larr; All games</a><a href="../">Mahjong Table</a><a href="./">The basics</a><a href="riichi.html">Riichi</a><a href="hong-kong.html">Hong Kong</a></nav>
+  <h1>British rules</h1>
+  <p>The game as played in British clubs, following the British Mah-Jong Association: pungs score, chows don't, and
+    every player's hand counts. Read <a href="./" style="color:#fff">the basics</a> first if you've never played.</p>
+  <a class="play" href="../">Play Mahjong Table</a>
+</div></header>
+
+<main>
+  <nav class="toc" aria-label="On this page">
+    <a href="#diff">What's different</a><a href="#chow">One chow</a><a href="#points">Points</a><a href="#doubles">Doubles</a>
+    <a href="#example">A hand, counted</a><a href="#settle">Settling up</a><a href="#special">Special hands</a>
+    <a href="#tips">Playing well</a><a href="#ref">Quick reference</a>
+  </nav>
+
+  <section id="diff">
+    <h2>What's different</h2>
+    <ul>
+      <li>144 tiles, with four flowers and four seasons.</li>
+      <li>A hand may hold <b>at most one chow</b>, so most of it is pungs and kongs.</li>
+      <li>Any complete hand can win: there's no minimum score.</li>
+      <li>Scoring is <b>points, then doubles</b>: add up points for your sets, then double the total once for each
+        double you've earned. The most a hand can score is the <b>limit</b>, 1,000.</li>
+      <li><b>Everyone scores</b>, not just the winner, and the losers settle up with each other too.</li>
+      <li>East, the dealer, pays and collects <b>double</b>.</li>
+    </ul>
+  </section>
+
+  <section id="chow">
+    <h2>One chow</h2>
+    <p>Only one chow is allowed in a winning hand, and you can't take a thrown-out tile to make one, except with the very
+      tile that wins. So there's no <b>Chow</b> button: when a robot throws out a tile you can use, you'll be offered a
+      pung, a kong or the win.</p>
+    <figure><img src="img/british-claim.png" width="988" height="420" loading="lazy"
+      alt="A robot's latest throw-out, a 2 of dots, and your Pung and Pass buttons, with no Chow button"></figure>
+    <p>Chows also score nothing. Pungs are where the points are.</p>
+  </section>
+
+  <section id="points">
+    <h2>Points</h2>
+    <p>Every player counts the sets on show and the complete sets in their hand. A set is <b>exposed</b> if you took a
+      thrown-out tile for it, and <b>concealed</b> if you built it from tiles you drew. Concealed sets score double.</p>
+    <figure><img src="img/british-points.png" width="988" height="539" loading="lazy"
+      alt="What each thing scores: a pung of 5 dots 2 or 4, pungs of 9 bamboo and West wind 4 or 8, a kong 8 to 32, a chow nothing, a pair of red dragons or East winds 2, and a flower or season 4"></figure>
+    <table class="ref">
+      <tr><th></th><td><b>Exposed</b></td><td><b>Concealed</b></td></tr>
+      <tr><th>Pung of 2s to 8s</th><td>2</td><td>4</td></tr>
+      <tr><th>Pung of 1s, 9s, winds or dragons</th><td>4</td><td>8</td></tr>
+      <tr><th>Kong of 2s to 8s</th><td>8</td><td>16</td></tr>
+      <tr><th>Kong of 1s, 9s, winds or dragons</th><td>16</td><td>32</td></tr>
+      <tr><th>Pair of dragons, your wind or the round's wind</th><td colspan="2">2 (a pair that's both your wind and the round's: 4)</td></tr>
+      <tr><th>Each flower or season</th><td colspan="2">4</td></tr>
+      <tr><th>Chow, or any other pair</th><td colspan="2">0</td></tr>
+    </table>
+    <p>The winner also gets <b>20</b> for going mah-jong, <b>2</b> for drawing the winning tile from the wall,
+      <b>2</b> if only one kind of tile could have finished the hand, and <b>10</b> for having no chows.</p>
+  </section>
+
+  <section id="doubles">
+    <h2>Doubles</h2>
+    <p>Each double doubles the whole total. One double makes ×2, two make ×4, three make ×8, and so on.</p>
+    <figure><img src="img/british-doubles.png" width="988" height="453" loading="lazy"
+      alt="What earns a double: a dragon pung, a pung of your wind or the round's wind, your own flower or season, a hand with no chows, and a hand of one suit"></figure>
+    <table class="ref">
+      <tr><th colspan="2"><b>For everyone</b></th></tr>
+      <tr><th>Pung or kong of dragons</th><td>1 double each</td></tr>
+      <tr><th>Pung or kong of your seat wind</th><td>1</td></tr>
+      <tr><th>Pung or kong of the round's wind</th><td>1 (East, in the East round)</td></tr>
+      <tr><th>Your own flower, your own season</th><td>1 each (East 1, South 2, West 3, North 4)</td></tr>
+      <tr><th>All four flowers, all four seasons</th><td>2 each</td></tr>
+      <tr><th colspan="2"><b>For the winner only</b></th></tr>
+      <tr><th>No chows</th><td>1</td></tr>
+      <tr><th>Concealed hand</th><td>1: nothing taken from others, and the winning tile drawn yourself</td></tr>
+      <tr><th>All one suit</th><td>3; one suit with honours: 1</td></tr>
+      <tr><th>All 1s, 9s and honours</th><td>1</td></tr>
+      <tr><th>All simples (2s to 8s)</th><td>1</td></tr>
+      <tr><th>Last tile of the wall, or the last thrown out</th><td>1</td></tr>
+      <tr><th>Winning on a loose tile</th><td>1: the tile drawn after a kong, flower or season</td></tr>
+    </table>
+  </section>
+
+  <section id="example">
+    <h2>A hand, counted</h2>
+    <p>You're East, with pungs of 2 characters, 5 dots, 9 bamboo and red dragons, a 1 of characters, and a flower and a
+      season (neither of them yours). You draw the second 1 of characters:</p>
+    <figure><img src="img/british-win.png" width="984" height="280" loading="lazy"
+      alt="Your hand: pungs of 2 characters, 5 dots, 9 bamboo and red dragons, two 1 characters, a flower and a season set aside, and the Declare win (512 points) button"></figure>
+    <table class="ref">
+      <tr><th>Concealed pungs</th><td>2 characters 4, 5 dots 4, 9 bamboo 8, red dragons 8 = 24</td></tr>
+      <tr><th>Flower and season</th><td>4 + 4 = 8</td></tr>
+      <tr><th>For winning</th><td>going mah-jong 20, drawn from the wall 2, no chows 10 = 32</td></tr>
+      <tr><th>Points</th><td>24 + 8 + 32 = <b>64</b></td></tr>
+      <tr><th>Doubles</th><td>dragon pung, no chows, concealed hand = 3, so ×8</td></tr>
+      <tr><th>Hand</th><td>64 × 8 = <b>512</b></td></tr>
+    </table>
+    <figure class="narrow"><img src="img/british-result.png" width="457" height="735" loading="lazy"
+      alt="You win: self-drawn, hand worth 512 points, collects 3,072, with each item listed; every hand shown; You (East) hand 512 +3,072, Right hand 4, Across hand 16, Left hand 0, with what each paid"></figure>
+  </section>
+
+  <section id="settle">
+    <h2>Settling up</h2>
+    <ol>
+      <li>Every other player pays the winner the winner's score. East pays double, and if East won, everyone pays East
+        double. In the example East won 512, so each robot paid 1,024: <b>+3,072</b>.</li>
+      <li>Then the three losers settle up among themselves: in each pair, the lower hand pays the higher one the
+        difference (double if East is one of them). Across (16) collected 12 from Right (4) and 16 from Left (0), and
+        Right collected 4 from Left.</li>
+    </ol>
+    <p>So it pays to build sets even when you can't win the hand. If the tiles run out, nobody scores, and East
+      deals again.</p>
+  </section>
+
+  <section id="special">
+    <h2>Special hands</h2>
+    <p>A few rare hands score a fixed amount instead: the <b>limit</b> (1,000), or <b>half the limit</b>. A half-limit
+      hand doubles for your own flower and your own season.</p>
+    <figure><img src="img/british-special.png" width="988" height="453" loading="lazy"
+      alt="Five special hands: Thirteen Unique Wonders, Three Great Scholars, Heads and Tails, Knitting and All Pair Honours"></figure>
+    <table class="ref">
+      <tr><th>Thirteen Unique Wonders</th><td>Limit: one of every 1, 9, wind and dragon, and one more of any of them</td></tr>
+      <tr><th>Three Great Scholars</th><td>Limit: pungs of all three dragons</td></tr>
+      <tr><th>Four Blessings Hovering over the Door</th><td>Limit: pungs of all four winds</td></tr>
+      <tr><th>All Winds and Dragons</th><td>Limit: honours only</td></tr>
+      <tr><th>Heads and Tails</th><td>Limit: pungs and a pair of 1s and 9s only</td></tr>
+      <tr><th>Imperial Jade</th><td>Limit: only green tiles: 2, 3, 4, 6, 8 bamboo and green dragons</td></tr>
+      <tr><th>The Gates of Heaven</th><td>Limit: concealed 1-1-1-2-3-4-5-6-7-8-9-9-9 in one suit, and one more of that suit</td></tr>
+      <tr><th>Fourfold Plenty</th><td>Limit: four kongs</td></tr>
+      <tr><th>Buried Treasure</th><td>Limit: concealed pungs in one suit (honours allowed), winning tile drawn yourself</td></tr>
+      <tr><th>Heaven's Blessing</th><td>Limit: East wins on the tiles first dealt</td></tr>
+      <tr><th>Earth's Blessing</th><td>Limit: winning on East's very first throw-out</td></tr>
+      <tr><th>Gathering the Plum Blossom from the Roof</th><td>Limit: winning with the 5 of dots as a loose tile</td></tr>
+      <tr><th>Plucking the Moon from the Bottom of the Sea</th><td>Limit: winning with the 1 of dots as the last tile of the wall</td></tr>
+      <tr><th>Knitting</th><td>Half limit: seven pairs, each the same number in two suits (only two suits used)</td></tr>
+      <tr><th>Triple Knitting</th><td>Half limit: four sets of one number in all three suits, and a knitted pair</td></tr>
+      <tr><th>All Pair Honours</th><td>Half limit: seven pairs of 1s, 9s and honours</td></tr>
+    </table>
+  </section>
+
+  <section id="tips">
+    <h2>Playing well</h2>
+    <ul>
+      <li>Collect pairs. With only one chow allowed, your hand is going to be pungs.</li>
+      <li>Keep dragons and your own wind: each pung of them is a double, even if you don't win.</li>
+      <li>Concealed pungs score twice as much. Only take a thrown-out tile if it really helps.</li>
+      <li>Watch East: East pays and collects double.</li>
+    </ul>
+  </section>
+
+  <section id="ref">
+    <h2>Quick reference</h2>
+    <table class="ref">
+      <tr><th>Tiles</th><td>144, with flowers and seasons</td></tr>
+      <tr><th>To win</th><td>Four sets and a pair, at most one chow (or a special hand)</td></tr>
+      <tr><th>Chow</th><td>Never taken from a thrown-out tile, except to win</td></tr>
+      <tr><th>Score</th><td>Points × 2 for each double, up to the limit of 1,000</td></tr>
+      <tr><th>Settling</th><td>Everyone pays the winner; the others settle the differences; East pays and collects double</td></tr>
+      <tr><th>Draw</th><td>No scores; East deals again</td></tr>
+      <tr><th>Not in this version</th><td>Robbing the kong, the goulash after a drawn hand, and a few rare special hands</td></tr>
+    </table>
+    <p><a class="play" href="../">Play Mahjong Table</a></p>
+  </section>
+</main>
+</body>
+</html>

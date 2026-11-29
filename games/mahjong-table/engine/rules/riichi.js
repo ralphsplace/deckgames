@@ -20,10 +20,12 @@ export function basicPoints(han, fu, yakuman = 0) {
 export const riichi = {
   id: 'riichi',
   name: 'Riichi (Japanese)',
+  guide: 'riichi.html',  // its page in guide/
   unit: 'han',
   bonusTiles: false,
   minScore: 1,           // one yaku (checked inside evaluate)
-  sevenPairs: true,
+  shape: { pairs: true },   // seven pairs is a winning shape
+  openNeedsYaku: true,      // robots: only call sets that keep a yaku
   riichiBet: true,
   dora: true,
   furiten: true,
@@ -61,7 +63,7 @@ export const riichi = {
   },
 
   settleDraw(round) {
-    const ready = round.players.map((p, i) => shanten(p.hand, p.melds.length, true) === 0);
+    const ready = round.players.map((p, i) => shanten(p.hand, p.melds.length, riichi.shape) === 0);
     const n = ready.filter(Boolean).length, delta = [0, 0, 0, 0];
     if (n > 0 && n < 4) ready.forEach((t, i) => { delta[i] = t ? 3000 / n : -3000 / (4 - n); });
     return { delta, tenpai: ready, dealerKeeps: ready[round.dealer] };

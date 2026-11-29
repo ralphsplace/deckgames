@@ -7,6 +7,7 @@ const TABLE = { 3: 8, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64, 9: 96, 10: 128 };
 export const hk = {
   id: 'hk',
   name: 'Hong Kong',
+  guide: 'hong-kong.html',  // its page in guide/
   bonusTiles: true,
   minScore: 3,        // minimum faan to declare a win
   limit: 10,

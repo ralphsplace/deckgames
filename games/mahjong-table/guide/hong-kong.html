@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong rules · Mahjong Table</title>
+<link rel="stylesheet" href="../../../shared/guide.css">
+</head>
+<body>
+<!-- The pictures are made by `npm run shots -- mahjong-table` from ../guide.shots.js. Change the game, run it again. -->
+<header class="banner"><div class="in">
+  <nav><a href="../../../">&larr; All games</a><a href="../">Mahjong Table</a><a href="./">The basics</a><a href="riichi.html">Riichi</a><a href="british.html">British</a></nav>
+  <h1>Hong Kong rules</h1>
+  <p>The quickest rules to learn: make four sets and a pair worth at least 3 <i>faan</i>. Read
+    <a href="./" style="color:#fff">the basics</a> first if you've never played.</p>
+  <a class="play" href="../">Play Mahjong Table</a>
+</div></header>
+
+<main>
+  <nav class="toc" aria-label="On this page">
+    <a href="#diff">What's different</a><a href="#flowers">Flowers and seasons</a><a href="#faan">Faan</a>
+    <a href="#score">Scoring</a><a href="#ref">Quick reference</a>
+  </nav>
+
+  <section id="diff">
+    <h2>What's different</h2>
+    <ul>
+      <li>144 tiles, with four flowers and four seasons.</li>
+      <li>A hand scores <b>faan</b> for its patterns. It needs at least <b>3 faan</b> to win.</li>
+      <li>Only the winner scores. The game stops counting at 10 faan, the limit.</li>
+    </ul>
+  </section>
+
+  <section id="flowers">
+    <h2>Flowers and seasons</h2>
+    <p>When you draw a flower or season, it's put beside your hand and you draw again, all by itself. Each one is
+      numbered 1 to 4. The number that matches your seat is <b>your own</b>: East 1, South 2, West 3, North 4.</p>
+    <figure><img src="img/hk-flowers.png" width="988" height="368" loading="lazy"
+      alt="The flowers and seasons by seat: East's are number 1, South's number 2, West's number 3, North's number 4"></figure>
+    <p>Your own flower and your own season are 1 faan each. All four flowers, or all four seasons, add 2 more. A hand
+      with no flowers or seasons at all gets 1 faan too.</p>
+  </section>
+
+  <section id="faan">
+    <h2>Faan</h2>
+    <p>Add up every pattern your hand has. These are the ones you'll make most:</p>
+    <figure><img src="img/hk-faan.png" width="988" height="453" loading="lazy"
+      alt="Example hands: common hand (four chows and a plain pair) 1 faan, all pungs 3, mixed one suit (dots and honours) 3, pure one suit (all bamboo) 7, and dragon pungs 1 each"></figure>
+    <table class="ref">
+      <tr><th>Common hand</th><td>1: four chows and a pair that doesn't score</td></tr>
+      <tr><th>All pungs</th><td>3: no chows</td></tr>
+      <tr><th>Mixed one suit</th><td>3: one suit plus honours</td></tr>
+      <tr><th>Pure one suit</th><td>7: one suit, nothing else</td></tr>
+      <tr><th>Dragon pung</th><td>1 each</td></tr>
+      <tr><th>Wind pung</th><td>1 for your seat wind, 1 for the round's wind (the East round here)</td></tr>
+      <tr><th>Small / big three dragons</th><td>3: two dragon pungs and a dragon pair; 5: three dragon pungs</td></tr>
+      <tr><th>Concealed</th><td>1: no tiles taken from others</td></tr>
+      <tr><th>Self-drawn</th><td>1: winning on a tile you drew</td></tr>
+      <tr><th>Flowers and seasons</th><td>1 each for your own; 2 for all four of a kind; 1 for none at all</td></tr>
+      <tr><th>Lucky last tiles</th><td>1: winning on the last tile of the wall, or with the tile drawn after a kong</td></tr>
+      <tr><th>Limit hands</th><td>10: all honours, four wind pungs, thirteen orphans (every 1, 9 and honour)</td></tr>
+    </table>
+    <p>A good beginner's plan for 3 faan is to stay concealed, keep a dragon or wind pung, and hope to draw the winning
+      tile yourself.</p>
+  </section>
+
+  <section id="score">
+    <h2>Scoring</h2>
+    <p>Faan turn into points: 3 faan is 8 points, 4 is 16, 5 is 24, 6 is 32, 7 is 48, 8 is 64, 9 is 96 and 10 is 128. On
+      a thrown-out tile, the player who threw it pays. On a self-drawn win, all three pay.</p>
+    <figure class="narrow"><img src="img/win-result.png" width="410" height="647" loading="lazy"
+      alt="You win: self-drawn, 10 faan, 128 points, made up of three dragon pungs, Big three dragons, no flowers, concealed hand and self-drawn; every player's hand is shown with the points paid"></figure>
+  </section>
+
+  <section id="ref">
+    <h2>Quick reference</h2>
+    <table class="ref">
+      <tr><th>Tiles</th><td>144, with flowers and seasons</td></tr>
+      <tr><th>To win</th><td>Four sets and a pair, worth at least 3 faan</td></tr>
+      <tr><th>Your own</th><td>Flower or season numbered for your seat: East 1, South 2, West 3, North 4</td></tr>
+      <tr><th>Limit</th><td>10 faan, 128 points</td></tr>
+      <tr><th>Who pays</th><td>The player who threw the tile; all three on a self-drawn win</td></tr>
+    </table>
+    <p><a class="play" href="../">Play Mahjong Table</a></p>
+  </section>
+</main>
+</body>
+</html>

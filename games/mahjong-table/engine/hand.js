@@ -43,13 +43,17 @@ export function isThirteenOrphans(tiles) {
 }
 
 // Shanten = tiles away from ready (0 = ready, -1 = complete). k = melds already made.
+// shape: what a ruleset accepts as a complete hand. { pairs: true } also allows seven pairs (Riichi);
+// { chows: n } allows at most n chows among the sets still to make (British: one per hand). true = { pairs: true }.
 const memo = new Map();
-export function shanten(tiles, k = 0, pairs = false) {
-  const key = tiles.slice().sort().join('') + '|' + k + (pairs ? 'p' : '');
+export function shanten(tiles, k = 0, shape = {}) {
+  if (typeof shape === 'boolean') shape = { pairs: shape };
+  const pairs = !!shape.pairs, chows = shape.chows ?? 4;
+  const key = tiles.slice().sort().join('') + '|' + k + (pairs ? 'p' : '') + chows;
   let v = memo.get(key);
   if (v === undefined) {
     const c = toCounts(tiles);
-    v = Math.min(shantenRegular(c, k), k === 0 ? shantenOrphans(c) : 9, k === 0 && pairs ? shantenPairs(c) : 9);
+    v = Math.min(shantenRegular(c, k, Math.max(0, chows)), k === 0 ? shantenOrphans(c) : 9, k === 0 && pairs ? shantenPairs(c) : 9);
     if (memo.size > 200000) memo.clear();
     memo.set(key, v);
   }
@@ -66,9 +70,10 @@ function shantenOrphans(c) {
   for (let i = 0; i < 34; i++) if (isTerminal(TYPES[i]) || isHonor(TYPES[i])) { if (c[i]) kinds++; if (c[i] >= 2) pair = 1; }
   return 13 - kinds - pair;
 }
-function shantenRegular(c, k) {
+// maxChows caps chows plus run-shaped partial sets (a partial run can only ever become a chow)
+function shantenRegular(c, k, maxChows = 4) {
   let best = 8;
-  const dfs = (i, m, t, pair) => {
+  const dfs = (i, m, t, pair, ch = 0) => {
     while (i < 34 && c[i] === 0) i++;
     if (i >= 34) {
       const mm = m + k;
@@ -77,21 +82,22 @@ function shantenRegular(c, k) {
       if (s < best) best = s;
       return;
     }
-    if (c[i] >= 3) { c[i] -= 3; dfs(i, m + 1, t, pair); c[i] += 3; }
-    if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) {
-      c[i]--; c[i + 1]--; c[i + 2]--; dfs(i, m + 1, t, pair); c[i]++; c[i + 1]++; c[i + 2]++;
+    if (c[i] >= 3) { c[i] -= 3; dfs(i, m + 1, t, pair, ch); c[i] += 3; }
+    const run = i < 27 && ch < maxChows;
+    if (run && i % 9 <= 6 && c[i + 1] && c[i + 2]) {
+      c[i]--; c[i + 1]--; c[i + 2]--; dfs(i, m + 1, t, pair, ch + 1); c[i]++; c[i + 1]++; c[i + 2]++;
     }
     if (c[i] >= 2) {
-      if (!pair) { c[i] -= 2; dfs(i, m, t, true); c[i] += 2; }
-      c[i] -= 2; dfs(i, m, t + 1, pair); c[i] += 2;
+      if (!pair) { c[i] -= 2; dfs(i, m, t, true, ch); c[i] += 2; }
+      c[i] -= 2; dfs(i, m, t + 1, pair, ch); c[i] += 2;
     }
-    if (i < 27) {
-      if (i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; dfs(i, m, t + 1, pair); c[i]++; c[i + 1]++; }
-      if (i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; dfs(i, m, t + 1, pair); c[i]++; c[i + 2]++; }
+    if (run) {
+      if (i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; dfs(i, m, t + 1, pair, ch + 1); c[i]++; c[i + 1]++; }
+      if (i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; dfs(i, m, t + 1, pair, ch + 1); c[i]++; c[i + 2]++; }
     }
-    c[i]--; dfs(i, m, t, pair); c[i]++;
+    c[i]--; dfs(i, m, t, pair, ch); c[i]++;
   };
   dfs(0, 0, 0, false);
   return best;
 }
-export const isComplete = (tiles, k = 0, pairs = false) => shanten(tiles, k, pairs) === -1;
+export const isComplete = (tiles, k = 0, shape = {}) => shanten(tiles, k, shape) === -1;
